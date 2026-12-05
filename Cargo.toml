@@ -3,7 +3,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/installer"]
+members = ["crates/installer", "xtask"]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-License-Identifier: GPL-3.0-only
+
+[package]
+name = "axl2_xtask"
+description = "Developer and CI tasks for the Axolotl Installer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axl2_installer = { version = "0.1.0", path = "../crates/installer" }
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[package.metadata.cargo-shear]
+# serde is used by the launcher's install_marker.rs, which the contract probe
+# compiles from AXL_LAUNCHER_SRC.
+ignored = ["serde"]
+
+[lints]
+workspace = true
