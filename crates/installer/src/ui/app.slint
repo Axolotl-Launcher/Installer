@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 Axolotl Team
+// SPDX-License-Identifier: GPL-3.0-only
+
+// The installer shell. Pages are added here as the install flow grows; keep
+// layout state in Rust and expose only what the view renders.
+
+import { Button } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    in property <string> title-text;
+    in property <string> status-text;
+    in property <bool> busy;
+
+    callback install-clicked();
+
+    title: title-text;
+    preferred-width: 560px;
+    preferred-height: 360px;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+
+        Text {
+            text: title-text;
+            font-size: 22px;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+
+        Text {
+            text: status-text;
+            wrap: word-wrap;
+            vertical-stretch: 1;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+
+            Button {
+                text: "Install";
+                enabled: !busy;
+                clicked => {
+                    root.install-clicked();
+                }
+            }
+        }
+    }
+}

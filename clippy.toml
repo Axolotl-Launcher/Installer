@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Must equal `rust-version` in Cargo.toml and rust-toolchain.toml's channel.
+msrv = "1.100.0"
+allow-dbg-in-tests = true
+
+# A function that needs more lines than this is doing more than one thing.
+too-many-lines-threshold = 60
+excessive-nesting-threshold = 3

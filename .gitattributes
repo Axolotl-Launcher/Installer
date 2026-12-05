@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Normalise line endings so Windows checkouts do not produce whitespace-only
+# diffs. Keep binary assets and the lockfile out of any text conversion.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.ttf binary
+
+# Cargo embeds its own hash in Cargo.lock; never let an EOL rewrite churn it.
+Cargo.lock text eol=lf

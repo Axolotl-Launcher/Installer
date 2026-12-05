@@ -1,0 +1,30 @@
+<!-- SPDX-FileCopyrightText: 2026 Axolotl Team -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+
+# Contributing
+
+## Requirements
+
+- Rust: the pin in `rust-toolchain.toml` (1.100.0). `rustup` installs it on
+  first build.
+- A desktop session: Slint needs a windowing backend only for `cargo run`.
+  Builds and tests do not open a window.
+
+## Before opening a pull request
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --locked
+cargo deny check
+typos
+reuse lint
+```
+
+CI runs the same set on Ubuntu, Windows and macOS.
+
+## Commits
+
+Conventional Commits (`feat:`, `fix:`, `docs:`, ...). Every commit needs a DCO
+`Signed-off-by` trailer. When an agent wrote part of the change, add
+`Assisted-by: <tool>` and never list the tool as `Co-authored-by`.

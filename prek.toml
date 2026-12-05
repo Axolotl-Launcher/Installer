@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Fast local hooks. Anything that builds the workspace or scans every file
+# (clippy, tests, cargo deny, typos, REUSE) belongs to CI; run the commands in
+# CONTRIBUTING.md before opening a pull request. The DCO check lives in CI so
+# it runs the same way on every platform.
+
+default_install_hook_types = ["pre-commit"]
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "trailing-whitespace" },
+  { id = "end-of-file-fixer" },
+  { id = "mixed-line-ending", args = ["--fix=lf"] },
+  { id = "fix-byte-order-marker" },
+  { id = "check-case-conflict" },
+  { id = "check-illegal-windows-names" },
+  { id = "check-symlinks" },
+  { id = "check-added-large-files", args = ["--maxkb=4096"] },
+  { id = "check-merge-conflict" },
+  { id = "detect-private-key" },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "rustfmt",
+    name = "cargo fmt",
+    entry = "cargo fmt --all --check",
+    language = "system",
+    pass_filenames = false,
+    types = ["rust"],
+  },
+]

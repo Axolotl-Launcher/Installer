@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Axolotl Team
+# SPDX-License-Identifier: GPL-3.0-only
+
+[workspace]
+resolver = "3"
+members = ["crates/installer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Keep equal to rust-toolchain.toml and clippy.toml; change all three together.
+rust-version = "1.100.0"
+repository = "https://github.com/Axolotl-Launcher/Installer"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+# The UI toolkit is pinned as a family: slint and slint-build must move together.
+slint = "1.19.1"
+slint-build = "1.19.1"
+
+[workspace.lints.rust]
+# `deny`, not `forbid`: slint's generated module carries its own
+# `allow(unsafe_code)`, and a forbid cannot be overridden downstream.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"
