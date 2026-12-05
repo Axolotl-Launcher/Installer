@@ -7,6 +7,8 @@
 
 - Rust: the pin in `rust-toolchain.toml` (1.100.0). `rustup` installs it on
   first build.
+- Linux only: `libfontconfig1-dev`. Slint shapes text through fontique, which
+  links fontconfig. `sudo apt-get install -y libfontconfig1-dev`.
 - A desktop session: Slint needs a windowing backend only for `cargo run`.
   Builds and tests do not open a window.
 

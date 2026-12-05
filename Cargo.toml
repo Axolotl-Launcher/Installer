@@ -21,9 +21,9 @@ serde_json = "1"
 tempfile = "3"
 # The UI toolkit is pinned as a family: slint and slint-build must move together.
 #
-# The software renderer keeps the installer free of OpenGL/femtovg and the
-# fontconfig system library that backend needs on Linux; it is enough for a
-# wizard with text and buttons.
+# The software renderer avoids OpenGL/femtovg, which an installer wizard does
+# not need. Text shaping still uses fontique, so a Linux build needs the
+# fontconfig development package (see CONTRIBUTING.md).
 slint = { version = "1.19.1", default-features = false, features = [
   "std",
   "compat-1-2",
