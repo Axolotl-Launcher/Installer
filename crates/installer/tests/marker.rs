@@ -23,6 +23,7 @@ fn marker_round_trips_through_a_file() {
     let marker = InstallMarker::new("beta", "axl2-installer", 42).expect("valid marker");
     let path = marker.write_to(dir.path()).expect("write marker");
 
+    assert_eq!(path, InstallMarker::path_in(dir.path()));
     assert_eq!(
         path.file_name().and_then(|name| name.to_str()),
         Some(FILE_NAME)

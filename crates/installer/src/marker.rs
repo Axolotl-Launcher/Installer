@@ -54,9 +54,11 @@ impl InstallMarker {
     /// Writes the marker atomically, so a crash never leaves a half-written file.
     pub fn write_to(&self, directory: &Path) -> io::Result<PathBuf> {
         self.verify()?;
-        fs::create_dir_all(directory)?;
         let path = Self::path_in(directory);
-        let pending = tempfile::NamedTempFile::new_in(directory)?;
+        // On macOS the marker lives two levels down inside the app bundle.
+        let parent = path.parent().unwrap_or(directory);
+        fs::create_dir_all(parent)?;
+        let pending = tempfile::NamedTempFile::new_in(parent)?;
         serde_json::to_writer(pending.as_file(), self)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
         match pending.persist(&path) {

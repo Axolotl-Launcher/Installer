@@ -33,7 +33,10 @@ fn plan_publishes_the_marker_into_the_target() {
     let plan = plan::plan(&request(dir.path().to_path_buf()), 1_800_000_000).expect("plan");
     let marker = plan.publish().expect("publish");
 
-    assert_eq!(marker.parent(), Some(dir.path()));
+    assert_eq!(
+        marker,
+        axl2_installer::marker::InstallMarker::path_in(dir.path())
+    );
     let value: serde_json::Value =
         serde_json::from_slice(&std::fs::read(marker).expect("read")).expect("json");
     assert_eq!(value["installer_kind"], "axl2-installer");
