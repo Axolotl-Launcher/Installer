@@ -6,7 +6,7 @@
 //! `Project-Sundial` resolves its data root with this file: a launcher started
 //! from its own directory is only treated as installed when the marker (or an
 //! OS registration) says so. The schema here must stay byte-compatible with
-//! `backend/owners/storage/src/install_marker.rs` in that repository.
+//! `backend/contracts/install_marker/src/install_marker.rs` in that repository.
 
 use std::fs;
 use std::io::{self, Write as _};
