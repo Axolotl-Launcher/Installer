@@ -39,4 +39,5 @@ launcher contract check on Ubuntu.
 
 Conventional Commits (`feat:`, `fix:`, `docs:`, ...). Every commit needs a DCO
 `Signed-off-by` trailer. When an agent wrote part of the change, add
-`Assisted-by: <tool>` and never list the tool as `Co-authored-by`.
+`Assisted-by: <tool>` and never list the tool as `Co-authored-by`. Merge
+commits are exempt, because a merge commit has no single author to certify.
