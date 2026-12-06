@@ -9,7 +9,8 @@ The installer's first job is the one the launcher depends on: after copying the
 executable into place it writes `.axolotl-install.json` next to it. The launcher
 reads that marker during its startup cascade to tell an installed launch apart
 from a portable one, so the schema here must stay compatible with
-`Project-Sundial`'s `backend/owners/storage/src/install_marker.rs`.
+`Project-Sundial`'s
+`backend/contracts/install_marker/src/install_marker.rs`.
 
 ## Layout
 
@@ -41,7 +42,7 @@ that directory as a portable archive.
   bundle. The marker is written to `<bundle>/Contents/Resources`, the same
   place the launcher looks.
 - The schema, token rules, positive timestamp and 4096-byte read cap match
-  `backend/owners/storage/src/install_marker.rs` in Project-Sundial.
+  `backend/contracts/install_marker/src/install_marker.rs` in Project-Sundial.
 
 The installer refuses a target that already has any `.axolotl` entry, because
 that directory belongs to the launcher's portable archive. It writes only the

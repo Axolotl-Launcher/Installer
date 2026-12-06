@@ -149,9 +149,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Axolotl-Launcher/Project-Sundial
-          ref: a51f12335bb33f66df3fdc40de31686875b0ce3e
+          ref: 079791a85c99235a2afe21f91e4c1a629de2bb57
           path: launcher
-          sparse-checkout: backend/owners/storage/src
+          sparse-checkout: backend/contracts/install_marker/src
           persist-credentials: false
 
       - name: Install pinned Rust toolchain
