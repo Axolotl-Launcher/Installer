@@ -63,15 +63,26 @@ jobs:
           if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
             range="HEAD"
           fi
-          # A merge commit has no single author to certify, so only the
-          # authored commits in the range need a Signed-off-by trailer.
+          # A routine merge has no single author to certify, so it needs no
+          # Signed-off-by trailer. An "evil merge" resolves a conflict or adds
+          # content of its own and is checked like an authored commit. The
+          # combined diff lists only what differs from every parent, i.e.
+          # exactly what the merge itself introduced. Its full patch is used
+          # instead of --name-only because a file both parents touched but git
+          # merged cleanly is listed by name even though the merge added no
+          # content. merge-tree --write-tree cannot replace this: it takes only
+          # two branches, so octopus merges would go unchecked.
           status=0
           while read -r sha; do
+            if [[ -n "$(git rev-parse --verify --quiet "$sha^2")" ]] &&
+              [[ -z "$(git diff-tree --cc -r --no-commit-id "$sha")" ]]; then
+              continue
+            fi
             if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
               echo "::error::$sha has no DCO Signed-off-by trailer"
               status=1
             fi
-          done < <(git rev-list --no-merges "$range")
+          done < <(git rev-list "$range")
           exit $status
 
   dependencies:
