@@ -23,7 +23,17 @@ typos
 reuse lint
 ```
 
-CI runs the same set on Ubuntu, Windows and macOS.
+The launcher contract check needs an Axolotl Launcher checkout. It compiles
+that repository's real marker reader, so run it after changing anything in
+`src/marker.rs`, `src/plan.rs` or the headless install path:
+
+```sh
+AXL_LAUNCHER_SRC=/path/to/Project-Sundial \
+  cargo run -p axl2_xtask -- launcher-contract
+```
+
+CI runs the build and test matrix on Ubuntu, Windows and macOS, and the
+launcher contract check on Ubuntu.
 
 ## Commits
 

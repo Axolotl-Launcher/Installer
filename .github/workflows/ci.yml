@@ -132,10 +132,54 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
+  launcher:
+    name: Launcher contract (${{ matrix.os }})
+    needs: repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The contract compiles this repository's real install_marker.rs. Bump
+      # the pin only together with a passing contract run.
+      - name: Check out the launcher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Axolotl-Launcher/Project-Sundial
+          ref: a51f12335bb33f66df3fdc40de31686875b0ce3e
+          path: launcher
+          sparse-checkout: backend/owners/storage/src
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install --profile minimal
+
+      # The probe links the installer library, whose Slint build needs
+      # fontconfig on Linux even with the software renderer.
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1-dev
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0 # v2.8.0
+        with:
+          shared-key: launcher-contract
+
+      - name: Check the installed marker against the launcher
+        env:
+          AXL_LAUNCHER_SRC: ${{ github.workspace }}/launcher
+        run: cargo run --locked -p axl2_xtask -- launcher-contract
+
   result:
     name: CI result
     if: always()
-    needs: [repository, dco, dependencies, rust]
+    needs: [repository, dco, dependencies, rust, launcher]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to pass
@@ -144,10 +188,12 @@ jobs:
           DCO: ${{ needs.dco.result }}
           DEPENDENCIES: ${{ needs.dependencies.result }}
           RUST: ${{ needs.rust.result }}
+          LAUNCHER: ${{ needs.launcher.result }}
         run: |
-          printf '| Job | Result |\n| --- | --- |\n| Repository | %s |\n| DCO | %s |\n| Dependencies | %s |\n| Rust | %s |\n' \
-            "$REPOSITORY" "$DCO" "$DEPENDENCIES" "$RUST" >> "$GITHUB_STEP_SUMMARY"
+          printf '| Job | Result |\n| --- | --- |\n| Repository | %s |\n| DCO | %s |\n| Dependencies | %s |\n| Rust | %s |\n| Launcher | %s |\n' \
+            "$REPOSITORY" "$DCO" "$DEPENDENCIES" "$RUST" "$LAUNCHER" >> "$GITHUB_STEP_SUMMARY"
           test "$REPOSITORY" = success
           test "$DCO" = success
           test "$DEPENDENCIES" = success
           test "$RUST" = success
+          test "$LAUNCHER" = success
