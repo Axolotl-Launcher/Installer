@@ -23,6 +23,8 @@ new_repo() {
     git -C "$repo" config user.email "dco-test@example.com"
     git -C "$repo" config commit.gpgsign false
     git -C "$repo" config rerere.enabled false
+    git -C "$repo" config core.autocrlf false
+    git -C "$repo" config core.eol lf
     printf 'base\n' > "$repo/base.txt"
     git -C "$repo" add base.txt
     git -C "$repo" commit -q -m "chore: base" -s
@@ -50,6 +52,40 @@ conflicted_repo() {
     fi
     printf 'main\n' > "$repo/conflict.txt"
     git -C "$repo" add conflict.txt
+    printf '%s\n' "$repo"
+}
+
+# One parent holds a binary attribute for the conflicted file, the other
+# treats it as text. The merge conflicts because the binary side cannot merge,
+# and the resolution is the text-mode three-way merge of the two sides: one
+# parent's line 1 and the other parent's line 3. Reading attributes from the
+# checked-out merge commit lets a replay see the text attribute and call the
+# merge routine, even though neither parent could merge this file that way.
+binary_conflict_repo() {
+    local name=$1
+    local repo
+    repo=$(new_repo "$name")
+    printf '*.dat binary\n' > "$repo/.gitattributes"
+    printf 'one\ntwo\nthree\n' > "$repo/conflict.dat"
+    git -C "$repo" add .gitattributes conflict.dat
+    git -C "$repo" commit -q -m "feat: add a binary-attributed file" -s
+    git -C "$repo" branch -f base main
+    git -C "$repo" switch -q -c topic
+    printf '*.dat text\n' > "$repo/.gitattributes"
+    printf 'one\ntwo\nTHREE\n' > "$repo/conflict.dat"
+    git -C "$repo" add .gitattributes conflict.dat
+    git -C "$repo" commit -q -m "feat: treat the file as text on topic" -s
+    git -C "$repo" switch -q main
+    printf 'ONE\ntwo\nthree\n' > "$repo/conflict.dat"
+    git -C "$repo" add conflict.dat
+    git -C "$repo" commit -q -m "feat: change the file on main" -s
+    if git -C "$repo" merge -q --no-ff --no-edit topic >/dev/null 2>&1; then
+        echo "fixture error: merge did not conflict" >&2
+        return 1
+    fi
+    printf '*.dat text\n' > "$repo/.gitattributes"
+    printf 'ONE\ntwo\nTHREE\n' > "$repo/conflict.dat"
+    git -C "$repo" add .gitattributes conflict.dat
     printf '%s\n' "$repo"
 }
 
@@ -101,6 +137,15 @@ require_output "has no DCO Signed-off-by trailer" "the conflict failure keeps it
 repo=$(conflicted_repo conflict-signed)
 git -C "$repo" commit -q -s --no-edit
 expect 0 "the same conflict resolution, signed, passes" "$repo"
+
+repo=$(binary_conflict_repo binary-conflict-unsigned)
+git -C "$repo" commit -q --no-edit
+expect 1 "a binary conflict resolved as a text merge, unsigned, fails" "$repo"
+require_output "has no DCO Signed-off-by trailer" "the binary conflict failure keeps its message"
+
+repo=$(binary_conflict_repo binary-conflict-signed)
+git -C "$repo" commit -q -s --no-edit
+expect 0 "the same binary conflict resolution, signed, passes" "$repo"
 
 repo=$(new_repo clean-merge)
 path="$repo/both.txt"
