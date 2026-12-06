@@ -40,6 +40,7 @@ launcher contract check on Ubuntu.
 Conventional Commits (`feat:`, `fix:`, `docs:`, ...). Every commit needs a DCO
 `Signed-off-by` trailer. When an agent wrote part of the change, add
 `Assisted-by: <tool>` and never list the tool as `Co-authored-by`. Merge
-commits that only combine their parents are exempt, because they have no single
-author to certify; a merge whose combined diff is non-empty, meaning it resolved
-a conflict or added content of its own, still needs the trailer.
+commits whose tree a fresh automatic merge of their two parents reproduces are
+exempt, because they have no single author to certify; a merge that resolved a
+conflict, kept one side of it, added content of its own, or combined more than
+two parents still needs the trailer.
